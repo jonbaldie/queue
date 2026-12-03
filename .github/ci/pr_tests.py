@@ -4,10 +4,11 @@ import json
 import os
 from functools import cache
 from pathlib import Path
-import re
 import subprocess
 import sys
 from urllib.parse import unquote, urlsplit
+
+SCRIPT_EXTENSIONS = {'.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'}
 
 # Inputs loaded by a child process or read as data, rather than imported.
 RUNTIME_INPUTS = {
@@ -32,7 +33,7 @@ def git_paths(*args):
 
 @cache
 def dependencies(root):
-    if not root.endswith(('.ts', '.mts', '.tsx', '.js', '.mjs', '.jsx')):
+    if Path(root).suffix.lower() not in SCRIPT_EXTENSIONS:
         return {root}
     graph = json.loads(subprocess.check_output([
         'deno', 'info', '--frozen', '--json', '--node-modules-dir=none', './' + root,
@@ -57,8 +58,15 @@ def select(changed):
         return None
     selected = []
     known = set()
-    for test in sorted(git_paths('ls-files')):
-        if not re.search(r'(?:^|[/_.])test\.(?:[jt]sx?|m[jt]s)$', test):
+    tracked = sorted(git_paths('ls-files'))
+    # A Deno configuration can override the default test discovery patterns.
+    if any(Path(p).name in {'deno.json', 'deno.jsonc'} for p in tracked):
+        return None
+    for test in tracked:
+        path = Path(test)
+        if path.suffix.lower() not in SCRIPT_EXTENSIONS or not (
+            path.stem.endswith(('_test', '.test')) or path.stem == 'test' or '__tests__' in path.parts
+        ):
             continue
         roots = RUNTIME_INPUTS.get(test.removeprefix('tests/').removesuffix('_test.ts'), [])
         inputs = set().union(*(dependencies(root) for root in [test, *roots]))

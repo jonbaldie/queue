@@ -34,12 +34,16 @@ class PullRequestTests(unittest.TestCase):
             (root / 'direct.test.mts').write_text(
                 'import { n } from "./main.ts"; Deno.test("import chain", () => { '
                 'if (n !== 2) throw Error("wrong value"); });')
+            (root / '__tests__').mkdir()
+            (root / '__tests__/consumer.mts').write_text(
+                'import { n } from "../lib.ts"; Deno.test("directory convention", () => { '
+                'if (n !== 2) throw Error("wrong value"); });')
             (root / 'unrelated_test.ts').write_text('Deno.test("must not run", () => { throw Error(); });')
             base = commit()
             (root / 'lib.ts').write_text('export const n = 2;')
             commit()
             result = run(sys.executable, str(SCRIPT), '--base', base)
-            self.assertIn('2 passed', result)
+            self.assertIn('3 passed', result)
             self.assertNotIn('must not run', result)
 
             base = run('git', 'rev-parse', 'HEAD').strip()
