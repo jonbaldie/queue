@@ -18,6 +18,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.7.6
+      - run: deno lint --rules-exclude=no-import-prefix main.ts src scripts/compile.ts
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.7.6
+          cache: true
+      - run: deno check --frozen --node-modules-dir=auto main.ts scripts/compile.ts mutation/*.ts tests/fixtures/*.ts
+      - run: deno test --frozen --no-run
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.7.6
+          cache: true
+      - run: deno run --frozen --allow-run scripts/compile.ts
+
   test:
     name: Test
     runs-on: ubuntu-latest
@@ -30,20 +63,26 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: 2.7.6
+          cache: true
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Install StrykerJS
-        run: npm install --no-save --no-package-lock @stryker-mutator/core
-      - name: Build executable
-        run: deno run --frozen --allow-run scripts/compile.ts
-      - name: Run tests
-        run: deno test --allow-read --allow-write --allow-net --allow-env --allow-run
+      - name: Run impacted tests (full suite outside pull requests)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          NO_COLOR: '1'
+        shell: bash
+        run: |
+          python3 .github/ci/pr_tests.py --base "$BASE_SHA" | tee "$RUNNER_TEMP/test.log"
+          grep -E '^(Test plan:|ok \| [0-9]+ passed)' "$RUNNER_TEMP/test.log" > "$RUNNER_TEMP/test-evidence.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence
+          path: ${{ runner.temp }}/test-evidence.txt
 
   mutation-mutasaurus:
     name: Mutation testing (Mutasaurus)
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -54,6 +93,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: 2.7.6
+          cache: true
       - name: Run Mutasaurus
         run: |
           touch persist.dat
@@ -88,6 +128,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: 2.7.6
+          cache: true
       - name: Install StrykerJS
         run: npm install --no-save --no-package-lock @stryker-mutator/core
       - name: Run StrykerJS
@@ -108,13 +149,16 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 22
+
+      - uses: actions/cache@v4
+        with:
+          path: node_modules/.cache/queue-messcript
+          key: messcript-${{ runner.os }}-${{ runner.arch }}-node22-${{ hashFiles('scripts/messcript.mjs') }}
 
       - name: Run aggregate production quality gate
         run: npm run quality:production
