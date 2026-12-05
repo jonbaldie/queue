@@ -1,0 +1,12 @@
+Loading in data from persist.dat...
+
+Listening on 127.0.0.1:49741
+GET http://127.0.0.1:49741/health 200 0.92ms
+GET http://127.0.0.1:49741/queues 200 0.30ms
+GET http://127.0.0.1:49741/dequeue/q 200 0.45ms
+GET http://127.0.0.1:49741/dequeue/q 200 0.21ms
+GET http://127.0.0.1:49741/dequeue/q 204 0.07ms
+Received SIGTERM, shutting down gracefully...
+Flushing data to persist.dat...
+
+Goodbye!
