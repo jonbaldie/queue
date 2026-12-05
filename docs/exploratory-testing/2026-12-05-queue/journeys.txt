@@ -1,0 +1,212 @@
+
+JOURNEY 1 (operator): build with documented compile op, run binary on custom HOST/PORT/PERSIST
+BUILD exit=0 secs=2.4 stderr='\x1b[0m\x1b[32mCheck\x1b[0m main.ts\n\x1b[0m\x1b[32mCompile\x1b[0m main.ts to target/exploratory-2026-12-05/queue-bin\n\n\x1b[0m\x1b[1mEmbedded Files\x1b[0m\n\n\x1b[0m\x1b[3mqueue-bin\x1b[0m\n\x1b[0m\x1b[38;5;245m├──\x1b[0m main.ts (6.13KB)\n\x1b[0m\x1b[38;5;245m├──\x1b[0m node_modules/* (73.51MB\x1b[0m\x1b[38;5;245m - 70.86MB unique\x1b[0m)\n\x1b[0m\x1b[38;5;245m├──\x1b[0m package.json (227B)\n\x1b[0m\x1b[38;5;245m├──\x1b[0m src/* (101.96KB)\n\x1b[0m\x1b[38;5;245m└──\x1b[0m target/release-v0.11.7/node_modules/* (68.03MB\x1b[0m\x1b[38;5;245m - 2.47MB unique\x1b[0m)\n\n\x1b[0m\x1b[1mFiles:\x1b[0m 75.32MB\n\x1b[0m\x1b[1mMetadata:\x1b[0m 1.96KB\n\x1b[0m\x1b[1mRemote modules:\x1b[0m 45.43KB\n\n'
+PASS compiled binary build succeeds: actual=0 expected=0
+PASS binary exists and is executable: actual=True expected=True
+START j1-binary pid=33541 port=49557 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/j1-persist binary=True config={}
+PASS binary ready on custom port: actual=True expected=True
+PASS binary health: actual=(200, '{"status":"ok"}') expected=(200, '{"status":"ok"}')
+PASS binary enqueue 0: actual=200 expected=200
+PASS binary enqueue 1: actual=200 expected=200
+PASS binary enqueue 2: actual=200 expected=200
+PASS binary length: actual=(200, '3') expected=(200, '3')
+PASS binary FIFO: actual=['first', 42, {'k': 'v'}] expected=['first', 42, {'k': 'v'}]
+STOP pid=33541 status=0
+START j1-binary-a pid=33562 port=49585 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/j1-persist2 binary=True config={}
+PASS binary consume pre-restart: actual=(200, '"keepme"') expected=(200, '"keepme"')
+STOP pid=33562 status=0
+START j1-binary-b pid=33564 port=49593 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/j1-persist2 binary=True config={}
+PASS binary restart recovers remaining: actual=(200, '"consumed"') expected=(200, '"consumed"')
+PASS binary restart does not resurrect consumed: actual=204 expected=204
+STOP pid=33564 status=0
+FAILSTART bad token whitespace: exit=1 stdout='' stderr='\x1b[0m\x1b[1m\x1b[31merror\x1b[0m: Uncaught (in promise) ConfigError: QUEUE_API_TOKEN contains invalid whitespace\n        throw new ConfigError("QUEUE_API_TOKEN contains invalid whitespace");\n\x1b[0m\x1b[31m              ^\x1b[0m\n    at \x1b[0m\x1b[1m\x1b[3mparseApiToken\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m74\x1b[0m:\x1b[0m\x1b[33m15\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mparseConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m96\x1b[0m:\x1b[0m\x1b[33m22\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mloadConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m23\x1b[0m:\x1b[0m\x1b[33m12\x1b[0m)\n    at \x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/main.ts\x1b[0m:\x1b[0m\x1b[33m8\x1b[0m:\x1b[0m\x1b[33m16\x1b[0m\n'
+PASS bad token whitespace nonzero exit: actual=True expected=True
+FAILSTART empty token: exit=1 stdout='' stderr='\x1b[0m\x1b[1m\x1b[31merror\x1b[0m: Uncaught (in promise) ConfigError: QUEUE_API_TOKEN must be a non-empty string\n        throw new ConfigError("QUEUE_API_TOKEN must be a non-empty string");\n\x1b[0m\x1b[31m              ^\x1b[0m\n    at \x1b[0m\x1b[1m\x1b[3mparseApiToken\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m71\x1b[0m:\x1b[0m\x1b[33m15\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mparseConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m96\x1b[0m:\x1b[0m\x1b[33m22\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mloadConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m23\x1b[0m:\x1b[0m\x1b[33m12\x1b[0m)\n    at \x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/main.ts\x1b[0m:\x1b[0m\x1b[33m8\x1b[0m:\x1b[0m\x1b[33m16\x1b[0m\n'
+PASS empty token nonzero exit: actual=True expected=True
+FAILSTART bad PORT non-numeric: exit=1 stdout='' stderr='\x1b[0m\x1b[1m\x1b[31merror\x1b[0m: Uncaught (in promise) ConfigError: PORT must be a valid integer between 0 and 65535\n        throw new ConfigError("PORT must be a valid integer between 0 and 65535");\n\x1b[0m\x1b[31m              ^\x1b[0m\n    at \x1b[0m\x1b[1m\x1b[3mparsePort\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m47\x1b[0m:\x1b[0m\x1b[33m15\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mparseConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m92\x1b[0m:\x1b[0m\x1b[33m18\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mloadConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m23\x1b[0m:\x1b[0m\x1b[33m12\x1b[0m)\n    at \x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/main.ts\x1b[0m:\x1b[0m\x1b[33m8\x1b[0m:\x1b[0m\x1b[33m16\x1b[0m\n'
+PASS bad PORT non-numeric nonzero exit: actual=True expected=True
+FAILSTART bad PORT out of range: exit=1 stdout='' stderr='\x1b[0m\x1b[1m\x1b[31merror\x1b[0m: Uncaught (in promise) ConfigError: PORT must be a valid integer between 0 and 65535\n        throw new ConfigError("PORT must be a valid integer between 0 and 65535");\n\x1b[0m\x1b[31m              ^\x1b[0m\n    at \x1b[0m\x1b[1m\x1b[3mparsePort\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m51\x1b[0m:\x1b[0m\x1b[33m15\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mparseConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m92\x1b[0m:\x1b[0m\x1b[33m18\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mloadConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m23\x1b[0m:\x1b[0m\x1b[33m12\x1b[0m)\n    at \x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/main.ts\x1b[0m:\x1b[0m\x1b[33m8\x1b[0m:\x1b[0m\x1b[33m16\x1b[0m\n'
+PASS bad PORT out of range nonzero exit: actual=True expected=True
+FAILSTART bad depth limit zero: exit=1 stdout='' stderr='\x1b[0m\x1b[1m\x1b[31merror\x1b[0m: Uncaught (in promise) ConfigError: QUEUE_DEPTH_LIMIT must be a positive integer\n        throw new ConfigError(`${name} must be a positive integer`);\n\x1b[0m\x1b[31m              ^\x1b[0m\n    at \x1b[0m\x1b[1m\x1b[3mparsePositiveInt\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m63\x1b[0m:\x1b[0m\x1b[33m15\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mparseConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m93\x1b[0m:\x1b[0m\x1b[33m29\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mloadConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m23\x1b[0m:\x1b[0m\x1b[33m12\x1b[0m)\n    at \x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/main.ts\x1b[0m:\x1b[0m\x1b[33m8\x1b[0m:\x1b[0m\x1b[33m16\x1b[0m\n'
+PASS bad depth limit zero nonzero exit: actual=True expected=True
+FAILSTART bad depth limit text: exit=1 stdout='' stderr='\x1b[0m\x1b[1m\x1b[31merror\x1b[0m: Uncaught (in promise) ConfigError: QUEUE_DEPTH_LIMIT must be a positive integer\n        throw new ConfigError(`${name} must be a positive integer`);\n\x1b[0m\x1b[31m              ^\x1b[0m\n    at \x1b[0m\x1b[1m\x1b[3mparsePositiveInt\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m59\x1b[0m:\x1b[0m\x1b[33m15\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mparseConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m93\x1b[0m:\x1b[0m\x1b[33m29\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mloadConfig\x1b[0m (\x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/src/config.ts\x1b[0m:\x1b[0m\x1b[33m23\x1b[0m:\x1b[0m\x1b[33m12\x1b[0m)\n    at \x1b[0m\x1b[36mfile:///Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/deno-compile-queue-bin/main.ts\x1b[0m:\x1b[0m\x1b[33m8\x1b[0m:\x1b[0m\x1b[33m16\x1b[0m\n'
+PASS bad depth limit text nonzero exit: actual=True expected=True
+
+JOURNEY 2 (consumer API contract): auth, routing, HEAD helpers, encodings
+START j2 pid=33574 port=49600 persist=None binary=False config={}
+PASS health public: actual=(200, '{"status":"ok"}') expected=(200, '{"status":"ok"}')
+PASS health trailing slash: actual=200 expected=200
+PASS health with query: actual=200 expected=200
+PASS HEAD health empty body: actual=(200, b'') expected=(200, b'')
+PASS no auth 401: actual=401 expected=401
+PASS no auth challenge header: actual='Bearer' expected='Bearer'
+PASS wrong token 401: actual=401 expected=401
+PASS lowercase bearer accepted: actual=200 expected=200
+PASS multiple spaces after scheme accepted: actual=200 expected=200
+PASS tab after scheme accepted: actual=200 expected=200
+PASS Basic scheme rejected: actual=401 expected=401
+PASS unknown path unauthenticated 401: actual=401 expected=401
+PASS unknown path 404: actual=(404, b'Not found.') expected=(404, b'Not found.')
+PASS POST health 405: actual=405 expected=405
+ALLOW POST /health: {'allow': 'GET', 'content-type': 'text/plain;charset=UTF-8', 'vary': 'Accept-Encoding', 'content-length': '18', 'date': 'Sat, 05 Dec 2026 01:37:04 GMT'}
+PASS GET enqueue 405: actual=405 expected=405
+ALLOW GET /enqueue/foo: {'allow': 'POST', 'content-type': 'text/plain;charset=UTF-8', 'vary': 'Accept-Encoding', 'content-length': '18', 'date': 'Sat, 05 Dec 2026 01:37:04 GMT'}
+PASS POST dequeue 405: actual=405 expected=405
+ALLOW POST /dequeue/foo: {'allow': 'GET', 'content-type': 'text/plain;charset=UTF-8', 'vary': 'Accept-Encoding', 'content-length': '18', 'date': 'Sat, 05 Dec 2026 01:37:04 GMT'}
+PASS PUT enqueue 405: actual=405 expected=405
+ALLOW PUT /enqueue/foo: {'allow': 'POST', 'content-type': 'text/plain;charset=UTF-8', 'vary': 'Accept-Encoding', 'content-length': '18', 'date': 'Sat, 05 Dec 2026 01:37:04 GMT'}
+PASS GET /queues/ (observation): actual=404 expected=404
+PASS GET /length/x/ (observation): actual=404 expected=404
+PASS peek empty 204: actual=204 expected=204
+PASS dequeue empty 204: actual=204 expected=204
+PASS length empty 0: actual=(200, '0') expected=(200, '0')
+PASS enqueue enc: actual=200 expected=200
+PASS enqueue enc2: actual=200 expected=200
+PASS HEAD queues empty body: actual=(200, b'') expected=(200, b'')
+PASS HEAD peek empty body + no consume: actual=(200, b'') expected=(200, b'')
+PASS HEAD length still 2: actual=(200, '2') expected=(200, '2')
+PASS HEAD dequeue proxy peek no consume: actual=(200, b'') expected=(200, b'')
+PASS length still 2 after HEAD dequeue: actual=(200, '2') expected=(200, '2')
+PASS HEAD length endpoint: actual=(200, b'') expected=(200, b'')
+PASS encoded slash enqueue: actual=200 expected=200
+PASS encoded slash length: actual=(200, '1') expected=(200, '1')
+PASS encoded slash dequeue: actual=(200, '"slash"') expected=(200, '"slash"')
+PASS space name enqueue: actual=200 expected=200
+PASS space name dequeue: actual=(200, '"sp"') expected=(200, '"sp"')
+PASS plus name enqueue (+ preserved): actual=200 expected=200
+PASS plus name dequeue: actual=(200, '"plus"') expected=(200, '"plus"')
+DOT-SEGMENT OBSERVATION: %2E%2E enqueue status=404 body=b'Not found.'
+DOT-SEGMENT OBSERVATION: %2E%2E length status=404 body=b'Not found.'
+PASS queues listing: actual=['enc'] expected=['enc']
+PASS length with query: actual=(200, '2') expected=(200, '2')
+PASS enqueue no content-type: actual=200 expected=200
+PASS text/plain body parsed: actual=(200, '"nct"') expected=(200, '"nct"')
+PASS duplicate payload keys keep last: actual=200 expected=200
+PASS duplicate keys dequeue: actual=(200, '2') expected=(200, '2')
+PASS extra keys ignored: actual=200 expected=200
+PASS extra keys dequeue: actual=(200, '"x"') expected=(200, '"x"')
+PASS drain enc FIFO: actual=['a', 'b'] expected=['a', 'b']
+PASS burst exactly-once: actual=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29] expected=[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29]
+STOP pid=33574 status=0
+START j2-rate pid=33577 port=49715 persist=None binary=False config={'RATE_LIMIT_REQUESTS': 3}
+PASS rate attempt 1: actual=200 expected=200
+PASS rate attempt 2: actual=200 expected=200
+PASS rate attempt 3: actual=200 expected=200
+PASS rate attempt 4: actual=429 expected=429
+PASS health exempt under limit: actual=200 expected=200
+STOP pid=33577 status=0
+
+JOURNEY 3 (persistence files): corrupt/edge persist.dat fixtures and startup
+START case-empty pid=33578 port=49723 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/empty binary=False config={}
+PASS case empty ready: actual=True expected=True
+PASS case empty queues: actual=[] expected=[]
+PASS case empty items: actual={} expected={}
+STOP pid=33578 status=0
+START case-empty-restart pid=33583 port=49727 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/empty binary=False config={}
+PASS case empty restart ready: actual=True expected=True
+PASS case empty restart queues drained: actual=[] expected=[]
+STOP pid=33583 status=0
+START case-garbage-only pid=33584 port=49733 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/garbage-only binary=False config={}
+PASS case garbage-only ready: actual=True expected=True
+PASS case garbage-only queues: actual=[] expected=[]
+PASS case garbage-only items: actual={} expected={}
+STOP pid=33584 status=0
+START case-garbage-only-restart pid=33585 port=49737 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/garbage-only binary=False config={}
+PASS case garbage-only restart ready: actual=True expected=True
+PASS case garbage-only restart queues drained: actual=[] expected=[]
+STOP pid=33585 status=0
+START case-garbage-around-valid pid=33586 port=49741 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/garbage-around-valid binary=False config={}
+PASS case garbage-around-valid ready: actual=True expected=True
+PASS case garbage-around-valid queues: actual=['q'] expected=['q']
+PASS case garbage-around-valid items: actual={'q': ['one', 'two']} expected={'q': ['one', 'two']}
+STOP pid=33586 status=0
+START case-garbage-around-valid-restart pid=33594 port=49750 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/garbage-around-valid binary=False config={}
+PASS case garbage-around-valid restart ready: actual=True expected=True
+PASS case garbage-around-valid restart queues drained: actual=[] expected=[]
+STOP pid=33594 status=0
+START case-truncated-last-line pid=33595 port=49755 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/truncated-last-line binary=False config={}
+PASS case truncated-last-line ready: actual=True expected=True
+PASS case truncated-last-line queues: actual=['q'] expected=['q']
+PASS case truncated-last-line items: actual={'q': ['first']} expected={'q': ['first']}
+STOP pid=33595 status=0
+START case-truncated-last-line-restart pid=33596 port=49762 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/truncated-last-line binary=False config={}
+PASS case truncated-last-line restart ready: actual=True expected=True
+PASS case truncated-last-line restart queues drained: actual=[] expected=[]
+STOP pid=33596 status=0
+START case-no-trailing-newline pid=33598 port=49767 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/no-trailing-newline binary=False config={}
+PASS case no-trailing-newline ready: actual=True expected=True
+PASS case no-trailing-newline queues: actual=['q'] expected=['q']
+PASS case no-trailing-newline items: actual={'q': ['solo']} expected={'q': ['solo']}
+STOP pid=33598 status=0
+START case-no-trailing-newline-restart pid=33602 port=49774 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/no-trailing-newline binary=False config={}
+PASS case no-trailing-newline restart ready: actual=True expected=True
+PASS case no-trailing-newline restart queues drained: actual=[] expected=[]
+STOP pid=33602 status=0
+START case-null-payload-logline pid=33603 port=49778 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/null-payload-logline binary=False config={}
+PASS case null-payload-logline ready: actual=True expected=True
+PASS case null-payload-logline queues: actual=['q'] expected=['q']
+PASS case null-payload-logline items: actual={'q': ['real']} expected={'q': ['real']}
+STOP pid=33603 status=0
+START case-null-payload-logline-restart pid=33604 port=49784 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/null-payload-logline binary=False config={}
+PASS case null-payload-logline restart ready: actual=True expected=True
+PASS case null-payload-logline restart queues drained: actual=[] expected=[]
+STOP pid=33604 status=0
+START case-both-flags pid=33606 port=49788 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/both-flags binary=False config={}
+PASS case both-flags ready: actual=True expected=True
+PASS case both-flags queues: actual=['q'] expected=['q']
+PASS case both-flags items: actual={'q': ['good']} expected={'q': ['good']}
+STOP pid=33606 status=0
+START case-both-flags-restart pid=33607 port=49794 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/both-flags binary=False config={}
+PASS case both-flags restart ready: actual=True expected=True
+PASS case both-flags restart queues drained: actual=[] expected=[]
+STOP pid=33607 status=0
+START case-long-name-logline pid=33611 port=49798 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/long-name-logline binary=False config={}
+PASS case long-name-logline ready: actual=True expected=True
+PASS case long-name-logline queues: actual=['ok'] expected=['ok']
+PASS case long-name-logline items: actual={'ok': ['good']} expected={'ok': ['good']}
+STOP pid=33611 status=0
+START case-long-name-logline-restart pid=33614 port=49805 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/long-name-logline binary=False config={}
+PASS case long-name-logline restart ready: actual=True expected=True
+PASS case long-name-logline restart queues drained: actual=[] expected=[]
+STOP pid=33614 status=0
+START case-dequeue-without-enqueue pid=33615 port=49809 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/dequeue-without-enqueue binary=False config={}
+PASS case dequeue-without-enqueue ready: actual=True expected=True
+PASS case dequeue-without-enqueue queues: actual=['q'] expected=['q']
+PASS case dequeue-without-enqueue items: actual={'q': ['live']} expected={'q': ['live']}
+STOP pid=33615 status=0
+START case-dequeue-without-enqueue-restart pid=33624 port=49816 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/dequeue-without-enqueue binary=False config={}
+PASS case dequeue-without-enqueue restart ready: actual=True expected=True
+PASS case dequeue-without-enqueue restart queues drained: actual=[] expected=[]
+STOP pid=33624 status=0
+START case-enqueue-then-dequeue-logged pid=33625 port=49820 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/enqueue-then-dequeue-logged binary=False config={}
+PASS case enqueue-then-dequeue-logged ready: actual=True expected=True
+PASS case enqueue-then-dequeue-logged queues: actual=[] expected=[]
+PASS case enqueue-then-dequeue-logged items: actual={} expected={}
+STOP pid=33625 status=0
+START case-enqueue-then-dequeue-logged-restart pid=33626 port=49824 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/enqueue-then-dequeue-logged binary=False config={}
+PASS case enqueue-then-dequeue-logged restart ready: actual=True expected=True
+PASS case enqueue-then-dequeue-logged restart queues drained: actual=[] expected=[]
+STOP pid=33626 status=0
+START case-crlf-line-endings pid=33633 port=49828 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/crlf-line-endings binary=False config={}
+PASS case crlf-line-endings ready: actual=True expected=True
+PASS case crlf-line-endings queues: actual=['q'] expected=['q']
+PASS case crlf-line-endings items: actual={'q': ['cr', 'lf']} expected={'q': ['cr', 'lf']}
+STOP pid=33633 status=0
+START case-crlf-line-endings-restart pid=33639 port=49835 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/crlf-line-endings binary=False config={}
+PASS case crlf-line-endings restart ready: actual=True expected=True
+PASS case crlf-line-endings restart queues drained: actual=[] expected=[]
+STOP pid=33639 status=0
+START case-tmp-leftover pid=33647 port=49839 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/tmp-leftover binary=False config={}
+PASS tmp leftover ready: actual=True expected=True
+PASS tmp leftover item kept: actual=(200, '"keep"') expected=(200, '"keep"')
+STOP pid=33647 status=0
+PERSIST-is-file exit=1 out='' err="93a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/persist-is-file/not-a-dir'\n        Deno.mkdirSync(this.directory, { recursive: true });\n\x1b[0m\x1b[31m             ^\x1b[0m\n    \x1b[0m\x1b[2m\x1b[38;5;245mat \x1b[0m\x1b[0m\x1b[2m\x1b[38;5;245mObject.mkdirSync\x1b[0m\x1b[0m\x1b[2m\x1b[38;5;245m (\x1b[0m\x1b[0m\x1b[2m\x1b[38;5;245mext:deno_fs/30_fs.js\x1b[0m\x1b[0m\x1b[2m\x1b[38;5;245m:\x1b[0m\x1b[0m\x1b[2m\x1b[38;5;245m195\x1b[0m\x1b[0m\x1b[2m\x1b[38;5;245m:\x1b[0m\x1b[0m\x1b[2m\x1b[38;5;245m3\x1b[0m\x1b[0m\x1b[2m\x1b[38;5;245m)\x1b[0m\n    at \x1b[0m\x1b[1m\x1b[3mFileStore.ensureDirectory\x1b[0m (\x1b[0m\x1b[2m\x1b[38;5;245mfile:///Users/jonathanbaldie/Code-2/github.com/jonbaldie/queue/\x1b[0m\x1b[0m\x1b[36msrc/persist.ts\x1b[0m:\x1b[0m\x1b[33m81\x1b[0m:\x1b[0m\x1b[33m14\x1b[0m)\n    at \x1b[0m\x1b[1m\x1b[3mFileStore.claimDirectory\x1b[0m (\x1b[0m\x1b[2m\x1b[38;5;245mfile:///Users/jonathanbaldie/Code-2/github.com/jonbaldie/queue/\x1b[0m\x1b[0m\x1b[36msrc/persist.ts\x1b[0m:\x1b[0m\x1b[33m127\x1b[0m:\x1b[0m\x1b[33m14\x1b[0m)\n    at \x1b[0m\x1b[2m\x1b[38;5;245mfile:///Users/jonathanbaldie/Code-2/github.com/jonbaldie/queue/\x1b[0m\x1b[0m\x1b[36mmain.ts\x1b[0m:\x1b[0m\x1b[33m23\x1b[0m:\x1b[0m\x1b[33m24\x1b[0m\n"
+PASS PERSIST-is-file nonzero exit: actual=True expected=True
+START case-kill-a pid=33649 port=49843 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/kill-claim binary=False config={}
+STOP pid=33649 status=-9
+START case-kill-b pid=33651 port=49847 persist=/Users/jonathanbaldie/.fleet/events/scratch/5c293a02a7da9d87d9923477ac767f3912ae7038c43fe6efbb4ee283859e06b1/et.TAKMna/state/cases/kill-claim binary=False config={}
+PASS lock released after SIGKILL: actual=True expected=True
+PASS item survived SIGKILL: actual=(200, '"alive"') expected=(200, '"alive"')
+STOP pid=33651 status=0
+FINISHED failures=[] candidates=[]
+CLEANUP: processes still alive: []; state removed; binary left at /Users/jonathanbaldie/Code-2/github.com/jonbaldie/queue/target/exploratory-2026-12-05/queue-bin

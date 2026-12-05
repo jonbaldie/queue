@@ -1,0 +1,9 @@
+Listening on 127.0.0.1:49715
+GET http://127.0.0.1:49715/health 200 0.66ms
+GET http://127.0.0.1:49715/queues 200 0.23ms
+GET http://127.0.0.1:49715/queues 200 0.05ms
+GET http://127.0.0.1:49715/queues 200 0.04ms
+GET http://127.0.0.1:49715/queues 429 0.03ms
+GET http://127.0.0.1:49715/health 200 0.03ms
+Received SIGTERM, shutting down gracefully...
+Goodbye!

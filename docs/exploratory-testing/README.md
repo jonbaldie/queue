@@ -17,3 +17,4 @@ evidence. Replay scripts run from the repository root.
 | 2026-10-17 | [2026-10-17-report.md](./2026-10-17-queue/2026-10-17-report.md) | README Docker `--persist` command still crashes (#174), two servers on one `PERSIST` directory (#173), aborted enqueue reported as 413 (#172) |
 | 2026-10-24 | [2026-10-24-report.md](./2026-10-24-queue/2026-10-24-report.md) | None; typed/concurrent delivery, crash recovery and ownership, payload/capacity/rate boundaries |
 | 2026-11-07 | [2026-11-07-report.md](./2026-11-07-queue/2026-11-07-report.md) | None; Linux HTTP replay of delivery, recovery, and input boundaries |
+| 2026-12-05 | [2026-12-05-report.md](./2026-12-05-queue/2026-12-05-report.md) | None; compiled-binary startup, API contract, and corrupt `persist.dat` recovery |
