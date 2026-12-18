@@ -1,4 +1,5 @@
 import type { JsonValue } from "./payload.ts";
+import { resolve, SEPARATOR } from "jsr:@std/path@^1.1.5";
 
 export interface QueueEvent<T> {
     queue: string;
@@ -59,9 +60,14 @@ export class PersistDirectoryInUseError extends Error {
     }
 }
 
+function absoluteDirectory(directory: string): string {
+    const resolved = resolve(directory);
+    return resolved.endsWith(SEPARATOR) ? resolved : resolved + SEPARATOR;
+}
+
 /** Persists payloads as JSON; T must be JSON-compatible. */
 export class FileStore<T extends JsonValue = string> implements QueueStore<T> {
-    private directory: string = '';
+    private directory = absoluteDirectory("");
     private writeHandle: Deno.FsFile | null = null;
     private ownerHandle: Deno.FsFile | null = null;
     private encoder = new TextEncoder();
@@ -75,9 +81,6 @@ export class FileStore<T extends JsonValue = string> implements QueueStore<T> {
     }
 
     private ensureDirectory(): void {
-        if (this.directory === "") {
-            return;
-        }
         Deno.mkdirSync(this.directory, { recursive: true });
     }
 
@@ -91,8 +94,7 @@ export class FileStore<T extends JsonValue = string> implements QueueStore<T> {
     }
 
     private syncDirectory(): void {
-        const dirPath = this.directory === "" ? "." : this.directory;
-        const dir = Deno.openSync(dirPath, { read: true });
+        const dir = Deno.openSync(this.directory, { read: true });
         try {
             dir.syncSync();
         } finally {
@@ -146,6 +148,7 @@ export class FileStore<T extends JsonValue = string> implements QueueStore<T> {
     // Lazily open the write handle so that dir() with an invalid path
     // doesn't throw until an actual I/O operation is attempted.
     private ensureOpen(): void {
+        this.claimDirectory();
         if (this.writeHandle === null) {
             this.ensureDirectory();
             this.writeHandle = Deno.openSync(this.path, { write: true, create: true, append: true });
@@ -196,6 +199,7 @@ export class FileStore<T extends JsonValue = string> implements QueueStore<T> {
     }
 
     public replace(events: Array<QueueEvent<T>>): void {
+        this.claimDirectory();
         this.ensureDirectory();
         let renamed = false;
         let temp: Deno.FsFile | null = null;
@@ -232,6 +236,7 @@ export class FileStore<T extends JsonValue = string> implements QueueStore<T> {
     }
 
     public loadState(): Array<QueueEvent<T>> {
+        this.claimDirectory();
         try {
             const file = Deno.openSync(this.path, { read: true });
             file.lockSync(false);
@@ -300,7 +305,7 @@ export class FileStore<T extends JsonValue = string> implements QueueStore<T> {
     public dir(dir: string): void {
         this.closeWriteHandle();
         this.releaseOwnership();
-        this.directory = dir === "" ? "" : dir.replace(/\/$/, '') + "/";
+        this.directory = absoluteDirectory(dir);
     }
 
     public close(): void {

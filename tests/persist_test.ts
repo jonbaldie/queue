@@ -397,8 +397,8 @@ Deno.test("FileStore.replace fully truncates a stale temp file longer than the s
     const persist = new Persistency.FileStore();
     persist.dir(tmpDir + "/");
     persist.replace([{ queue: "q", payload: "fresh", enqueue: true, dequeue: false }]);
-    persist.close();
     assertEquals(persist.loadState().map((event) => event.payload), ["fresh"]);
+    persist.close();
     Deno.removeSync(tmpDir, { recursive: true });
 });
 
@@ -714,6 +714,124 @@ Deno.test("persist FileStore.claimDirectory() creates a missing PERSIST director
         owner.close();
         contender.close();
         Deno.removeSync(tmpDir, { recursive: true });
+    }
+});
+
+Deno.test("persist FileStore.replace() rejects a denied contender without changing owner state", () => {
+    const tmpDir = Deno.makeTempDirSync();
+    const owner = new Persistency.FileStore();
+    const unclaimed = new Persistency.FileStore();
+    const denied = new Persistency.FileStore();
+    const successor = new Persistency.FileStore();
+    owner.dir(tmpDir);
+    unclaimed.dir(tmpDir);
+    denied.dir(tmpDir);
+    successor.dir(tmpDir);
+    try {
+        owner.claimDirectory();
+        owner.replace([{ queue: "q", payload: "kept", enqueue: true, dequeue: false }]);
+
+        assertThrows(() => unclaimed.replace([]), Persistency.PersistDirectoryInUseError);
+        assertThrows(() => denied.claimDirectory(), Persistency.PersistDirectoryInUseError);
+        assertThrows(() => denied.replace([]), Persistency.PersistDirectoryInUseError);
+        assertEquals(owner.loadState().map((event) => event.payload), ["kept"]);
+
+        owner.close();
+        assertEquals(successor.loadState().map((event) => event.payload), ["kept"]);
+        successor.saveEvent("q", "next", true);
+        assertEquals(successor.loadState().map((event) => event.payload), ["kept", "next"]);
+    } finally {
+        owner.close();
+        unclaimed.close();
+        denied.close();
+        successor.close();
+        Deno.removeSync(tmpDir, { recursive: true });
+    }
+});
+
+Deno.test("persist FileStore.saveEvent() rejects contenders without changing owner state", () => {
+    const tmpDir = Deno.makeTempDirSync();
+    const owner = new Persistency.FileStore();
+    const unclaimed = new Persistency.FileStore();
+    const denied = new Persistency.FileStore();
+    owner.dir(tmpDir);
+    unclaimed.dir(tmpDir);
+    denied.dir(tmpDir);
+    try {
+        owner.claimDirectory();
+        owner.saveEvent("q", "kept", true);
+
+        assertThrows(() => unclaimed.saveEvent("q", "unclaimed", true), Persistency.PersistDirectoryInUseError);
+        assertThrows(() => denied.claimDirectory(), Persistency.PersistDirectoryInUseError);
+        assertThrows(() => denied.saveEvent("q", "denied", true), Persistency.PersistDirectoryInUseError);
+        assertEquals(owner.loadState().map((event) => event.payload), ["kept"]);
+    } finally {
+        owner.close();
+        unclaimed.close();
+        denied.close();
+        Deno.removeSync(tmpDir, { recursive: true });
+    }
+});
+
+Deno.test("persist FileStore.loadState() rejects contenders without exposing owner state", () => {
+    const tmpDir = Deno.makeTempDirSync();
+    const owner = new Persistency.FileStore();
+    const unclaimed = new Persistency.FileStore();
+    const denied = new Persistency.FileStore();
+    owner.dir(tmpDir);
+    unclaimed.dir(tmpDir);
+    denied.dir(tmpDir);
+    try {
+        owner.claimDirectory();
+        owner.saveEvent("q", "kept", true);
+
+        assertThrows(() => unclaimed.loadState(), Persistency.PersistDirectoryInUseError);
+        assertThrows(() => denied.claimDirectory(), Persistency.PersistDirectoryInUseError);
+        assertThrows(() => denied.loadState(), Persistency.PersistDirectoryInUseError);
+        assertEquals(owner.loadState().map((event) => event.payload), ["kept"]);
+    } finally {
+        owner.close();
+        unclaimed.close();
+        denied.close();
+        Deno.removeSync(tmpDir, { recursive: true });
+    }
+});
+
+Deno.test("persist FileStore keeps configured directories stable across cwd changes", () => {
+    const originalCwd = Deno.cwd();
+    for (const configuredDirectory of ["persist", "", undefined]) {
+        const tmpDir = Deno.makeTempDirSync();
+        const ownerRoot = tmpDir + "/owner";
+        const contenderRoot = tmpDir + "/contender";
+        Deno.mkdirSync(ownerRoot);
+        Deno.mkdirSync(contenderRoot);
+        let owner: Persistency.FileStore | undefined;
+        let contender: Persistency.FileStore | undefined;
+        try {
+            Deno.chdir(ownerRoot);
+            owner = new Persistency.FileStore();
+            if (configuredDirectory !== undefined) {
+                owner.dir(configuredDirectory);
+            }
+            owner.claimDirectory();
+            owner.saveEvent("q", "owner", true);
+
+            Deno.chdir(contenderRoot);
+            contender = new Persistency.FileStore();
+            if (configuredDirectory !== undefined) {
+                contender.dir(configuredDirectory);
+            }
+            contender.claimDirectory();
+            contender.saveEvent("q", "contender", true);
+
+            owner.replace([]);
+            assertEquals(contender.loadState().map((event) => event.payload), ["contender"]);
+        } finally {
+            owner?.close();
+            contender?.close();
+            Deno.chdir(originalCwd);
+            Deno.removeSync(tmpDir, { recursive: true });
+        }
     }
 });
 
