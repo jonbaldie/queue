@@ -26,10 +26,11 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build -f dev.Dockerfile -t queue-dev .
-      - name: Check the 600 MB image limit
+      - name: Check the 600 MB unpacked filesystem limit
+        shell: bash
         run: |
-          bytes=$(docker image inspect --format '{{.Size}}' queue-dev)
-          echo "Development image size is $bytes bytes"
+          bytes=$(docker run --rm --network=none --read-only --user 0 queue-dev du -sbx / | cut -f1)
+          echo "Development filesystem size is $bytes bytes"
           test "$bytes" -le 600000000
       - name: Check server dependencies and both models offline
         run: |
