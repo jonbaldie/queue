@@ -22,9 +22,14 @@ COPY --from=denoland/deno:2.7.6 /usr/bin/deno /usr/local/bin/deno
 ADD --checksum=sha256:936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88 --chmod=644 \
     https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar /opt/tla2tools.jar
 
+USER node
+RUN --mount=type=bind,source=main.ts,target=/tmp/app/main.ts \
+    --mount=type=bind,source=src,target=/tmp/app/src \
+    --mount=type=bind,source=deno.lock,target=/tmp/app/deno.lock \
+    cd /tmp/app && deno cache --frozen --lock=deno.lock main.ts
+
 COPY --chown=node:node . /workspace/
 WORKDIR /workspace
-USER node
-RUN git init -q -b main && deno cache --frozen main.ts
+RUN git init -q -b main
 
 CMD ["npm", "test"]
