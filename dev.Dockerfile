@@ -1,0 +1,16 @@
+FROM node:22-bookworm-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl git openjdk-17-jre-headless procps python3 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=denoland/deno:2.7.6 /usr/bin/deno /usr/local/bin/deno
+ADD --checksum=sha256:936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88 --chmod=644 \
+    https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar /opt/tla2tools.jar
+
+COPY --chown=node:node . /workspace/
+WORKDIR /workspace
+USER node
+RUN git init -q -b main
+
+CMD ["npm", "test"]

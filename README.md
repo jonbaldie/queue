@@ -47,6 +47,8 @@ Note the use of environment variables to change the listening address - these al
 
 ## Building from source
 
+With Docker and internet access, [run the tests and server in the development image](DEVELOPMENT.md).
+
 With Deno 2.7.6, build using the locked production compile operation:
 
 ```sh

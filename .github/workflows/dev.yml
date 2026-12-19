@@ -1,0 +1,26 @@
+name: Development image
+
+on:
+  pull_request:
+    paths:
+      - dev.Dockerfile
+      - dev.Dockerfile.dockerignore
+      - .github/workflows/dev.yml
+      - .github/ci/**
+      - package.json
+      - deno.lock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: docker build -f dev.Dockerfile -t queue-dev .
+      - run: docker run --rm queue-dev
+      - run: docker run --rm queue-dev npm run build
