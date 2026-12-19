@@ -7,9 +7,14 @@ docker build -f dev.Dockerfile -t queue-dev .
 docker run --rm queue-dev
 ```
 
-You need Docker with BuildKit and internet access. The image includes Deno
-2.7.6, Node.js 22, Python 3, Git, and the TLA+ model checker. Commands fetch
-dependencies from JSR, npm, GitHub, and Deno on demand.
+You need Docker with BuildKit and internet access. The build caches the
+server's Deno dependencies so `npm start` can run offline. `npm test`,
+`npm run build`, and `npm run quality:production` still need internet access.
+
+The image includes Deno 2.7.6, Python 3, Git, and Node.js 22 with npm and npx.
+It omits Yarn and the Node.js build headers. A cold build downloads a JDK to
+create a custom Java 17 runtime for both TLC model checks. The JDK stays in
+the build stage.
 
 The default command runs `npm test`. It uses the CI test runner to install
 Stryker, test the Python selector, and run the Deno suite. The production
