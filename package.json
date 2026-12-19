@@ -6,6 +6,9 @@
   },
   "scripts": {
     "quality:unit": "node scripts/messcript.mjs",
-    "quality:production": "node scripts/messcript.mjs all"
+    "quality:production": "node scripts/messcript.mjs all",
+    "test": "python3 .github/ci/pr_tests.py",
+    "build": "deno run --frozen --allow-run scripts/compile.ts",
+    "start": "deno run --frozen --allow-read --allow-write --allow-net --allow-env --allow-sys main.ts"
   }
 }

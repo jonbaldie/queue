@@ -9,7 +9,7 @@ export const state = (v) => {
   const elapsed = sequence(v.admissionElapsed);
   const stored = sequence(v.stored);
   const active = elapsed.filter((time) => time > v.elapsed - 60000);
-  return `wall clock ${v.now} ms; elapsed ${v.elapsed} ms; ${active.length} requests in the 60-second window; admitted at wall times [${admitted.join(", ")}]; stored [${stored.join(", ")}]; last request ${v.lastAllowed}`;
+  return `wall clock ${v.now} ms; elapsed ${v.elapsed} ms; ${active.length} requests in the 60-second window; admitted at wall times [${admitted.join(", ")}]; stored elapsed times [${stored.join(", ")}]; last request ${v.lastAllowed}`;
 };
 
 export const step = (action, _from, to) => {

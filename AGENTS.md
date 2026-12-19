@@ -5,6 +5,12 @@ Operational knowledge for agents working on this Deno-based queue service.
 Use available Serena tools when appropriate, e.g. IDE-like code symbol search,
 and respect .serena as integral project tooling
 
+## Standalone development
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for the Docker commands. Inside the
+development image, run `npm test` for the full suite and `npm run build` to
+compile the server. Keep the Deno version in `dev.Dockerfile` in sync with CI.
+
 ## Project Overview
 
 - **Runtime**: Deno 2.7.6 (upgraded via PR #3)
