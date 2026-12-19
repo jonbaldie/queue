@@ -1,7 +1,7 @@
 FROM eclipse-temurin:17-jdk-jammy AS tlc-runtime
 
 RUN jlink --add-modules java.naming,java.prefs,java.rmi,jdk.jfr,jdk.management,jdk.unsupported \
-    --strip-debug --no-man-pages --no-header-files --output /opt/jre
+    --compress=2 --strip-debug --no-man-pages --no-header-files --output /opt/jre
 
 FROM node:22-bookworm-slim
 
