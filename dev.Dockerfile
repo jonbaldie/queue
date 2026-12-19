@@ -25,6 +25,6 @@ ADD --checksum=sha256:936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e
 COPY --chown=node:node . /workspace/
 WORKDIR /workspace
 USER node
-RUN git init -q -b main
+RUN git init -q -b main && deno cache --frozen main.ts
 
 CMD ["npm", "test"]
