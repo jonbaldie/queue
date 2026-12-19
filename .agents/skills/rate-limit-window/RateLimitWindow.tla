@@ -40,7 +40,8 @@ FirstFreshIndex(timestamps, cutoff) ==
 Request(at) ==
     /\ calls < MaxCalls
     /\ at \in Times
-    /\ LET cutoff == at - Window
+    /\ LET tick == elapsed + ElapsedStep
+           cutoff == tick - Window
            firstFresh == FirstFreshIndex(stored, cutoff)
            freshCount == Len(stored) - firstFresh
            compacted ==
@@ -51,13 +52,13 @@ Request(at) ==
            allowed == freshCount < Limit
        IN
            /\ now' = at
-           /\ elapsed' = elapsed + ElapsedStep
+           /\ elapsed' = tick
            /\ stored' =
-               (IF allowed THEN Append(compacted, at)
+               (IF allowed THEN Append(compacted, tick)
                 ELSE IF freshCount = 0 THEN <<>> ELSE stored)
            /\ admissions' = IF allowed THEN Append(admissions, at) ELSE admissions
            /\ admissionElapsed' = IF allowed
-               THEN Append(admissionElapsed, elapsed + ElapsedStep)
+               THEN Append(admissionElapsed, tick)
                ELSE admissionElapsed
            /\ calls' = calls + 1
            /\ lastAllowed' = IF allowed THEN "allowed" ELSE "denied"
@@ -75,7 +76,7 @@ Spec == Init /\ [][Next]_vars
 TypeOK ==
     /\ now \in Times
     /\ elapsed \in Nat
-    /\ stored \in Seq(Times)
+    /\ stored \in Seq(Nat)
     /\ admissions \in Seq(Times)
     /\ admissionElapsed \in Seq(Nat)
     /\ calls \in 0..MaxCalls
