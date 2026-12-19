@@ -5,9 +5,13 @@ on:
     paths:
       - dev.Dockerfile
       - dev.Dockerfile.dockerignore
+      - .agents/skills/*/*.tla
+      - .agents/skills/*/*.cfg
       - .github/workflows/dev.yml
       - .github/ci/**
       - package.json
+      - main.ts
+      - src/**/*.ts
       - deno.lock
   workflow_dispatch:
 
@@ -22,5 +26,18 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build -f dev.Dockerfile -t queue-dev .
+      - name: Check the 600 MB unpacked filesystem limit
+        shell: bash
+        run: |
+          bytes=$(docker run --rm --network=none --read-only --user 0 queue-dev du -sbx / | cut -f1)
+          echo "Development filesystem size is $bytes bytes"
+          test "$bytes" -le 600000000
+      - name: Check server dependencies and both models offline
+        run: |
+          docker run --rm --network=none queue-dev sh -ec '
+            deno cache --frozen main.ts
+            java -cp /opt/tla2tools.jar tlc2.TLC .agents/skills/persist-directory-exclusivity/PersistDirectory.tla
+            java -cp /opt/tla2tools.jar tlc2.TLC .agents/skills/rate-limit-window/RateLimitWindow.tla
+          '
       - run: docker run --rm queue-dev
       - run: docker run --rm queue-dev npm run build
