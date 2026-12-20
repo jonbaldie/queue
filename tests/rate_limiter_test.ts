@@ -152,3 +152,31 @@ Deno.test("rate limiter: window counts timestamps on both sides of the cutoff", 
     assertEquals(limiter.isAllowed("a", 102), true);
     assertEquals(limiter.isAllowed("a", 102), false);
 });
+
+Deno.test("rate limiter: over-cap eviction breaks equal last-activity ties by insertion order", () => {
+    const limiter = new RateLimiter(2, 1000, 15, 3);
+    for (const key of ["a", "b", "c", "d", "e", "f", "g"]) {
+        assertEquals(limiter.isAllowed(key, 0), true);
+    }
+    const touches: Array<[string, number]> = [
+        ["f", 4],
+        ["a", 5],
+        ["e", 6],
+        ["b", 8],
+        ["c", 8],
+        ["g", 8],
+        ["d", 9],
+    ];
+    for (const [key, now] of touches) {
+        assertEquals(limiter.isAllowed(key, now), true);
+    }
+    assertEquals(limiter.trackedKeysCount, 7);
+    assertEquals(limiter.isAllowed("trigger", 10), true);
+    assertEquals(limiter.trackedKeysCount, 4);
+    for (const kept of ["c", "d", "g"]) {
+        assertEquals(limiter.isAllowed(kept, 11), false);
+    }
+    for (const evicted of ["a", "b", "e", "f"]) {
+        assertEquals(limiter.isAllowed(evicted, 11), true);
+    }
+});
