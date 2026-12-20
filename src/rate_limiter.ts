@@ -5,6 +5,7 @@ export class RateLimiter {
     private cleanupInterval: number;
     private maxTrackedKeys: number;
     private requestCount: number = 0;
+    private earliestFirst: number = Infinity;
 
     constructor(requestsPerMinute: number = 100, windowMs: number = 60000, cleanupInterval: number = 100, maxTrackedKeys: number = 10000) {
         this.requestsPerMinute = requestsPerMinute;
@@ -20,45 +21,75 @@ export class RateLimiter {
 
     private cleanupStaleEntries(now: number): void {
         const cutoff = now - this.windowMs;
-        for (const [key, timestamps] of this.requestTimestamps) {
-            // Fast path: timestamps are sorted ascending, so if the oldest
-            // (first) is still fresh, all are fresh — skip without scanning.
-            if (timestamps.length === 0 || timestamps[0] > cutoff) {
-                continue;
-            }
-            // Binary search for the first fresh timestamp (array is sorted ascending)
-            let lo = 0, hi = timestamps.length;
-            while (lo < hi) {
-                const mid = (lo + hi) >>> 1;
-                if (timestamps[mid] > cutoff) {
-                    hi = mid;
-                } else {
-                    lo = mid + 1;
+        if (!(this.earliestFirst > cutoff)) {
+            for (const [key, timestamps] of this.requestTimestamps) {
+                // Timestamps are sorted ascending, so a fresh first entry
+                // means the entire array is fresh.
+                if (timestamps.length === 0 || timestamps[0] > cutoff) {
+                    continue;
+                }
+                // Binary search for the first fresh timestamp (array is sorted ascending)
+                let lo = 0, hi = timestamps.length;
+                while (lo < hi) {
+                    const mid = (lo + hi) >>> 1;
+                    if (timestamps[mid] > cutoff) {
+                        hi = mid;
+                    } else {
+                        lo = mid + 1;
+                    }
+                }
+                if (lo === timestamps.length) {
+                    this.requestTimestamps.delete(key);
+                } else if (lo > 0 && lo * 2 >= timestamps.length) {
+                    // Amortize compaction without changing Map insertion order.
+                    timestamps.copyWithin(0, lo);
+                    timestamps.length -= lo;
                 }
             }
-            // lo is the index of the first fresh timestamp
-            if (lo === timestamps.length) {
-                // All stale
-                this.requestTimestamps.delete(key);
-            } else if (lo > 0) {
-                // Some stale, some fresh — keep only the fresh ones
-                this.requestTimestamps.set(key, timestamps.slice(lo));
+
+            this.earliestFirst = Infinity;
+            for (const timestamps of this.requestTimestamps.values()) {
+                this.earliestFirst = Math.min(this.earliestFirst, timestamps[0]);
             }
         }
 
         if (this.requestTimestamps.size > this.maxTrackedKeys) {
-            // Evict keys with the oldest last-activity (max timestamp).
-            // Timestamps are sorted ascending, so the last element is the max —
-            // O(1) per comparison instead of O(T) via Math.max(...arr).
-            const entries = Array.from(this.requestTimestamps.entries());
-            entries.sort((a, b) => {
-                const aMax = a[1][a[1].length - 1];
-                const bMax = b[1][b[1].length - 1];
-                return aMax - bMax;
-            });
             const toEvict = this.requestTimestamps.size - this.maxTrackedKeys;
-            for (let i = 0; i < toEvict; i++) {
-                this.requestTimestamps.delete(entries[i][0]);
+            type Candidate = { key: string; last: number; order: number };
+            const heap: Candidate[] = [];
+            // The root is the newest candidate, with later insertions losing ties.
+            const later = (a: Candidate, b: Candidate): boolean =>
+                a.last > b.last || (a.last === b.last && a.order > b.order);
+            let insertionOrder = 0;
+            for (const [key, timestamps] of this.requestTimestamps) {
+                const last = timestamps[timestamps.length - 1];
+                const order = insertionOrder++;
+                if (heap.length < toEvict) {
+                    heap.push({ key, last, order });
+                    let i = heap.length - 1;
+                    while (i > 0) {
+                        const parent = (i - 1) >>> 1;
+                        if (!later(heap[i], heap[parent])) break;
+                        [heap[i], heap[parent]] = [heap[parent], heap[i]];
+                        i = parent;
+                    }
+                } else if (last < heap[0].last) {
+                    // Strict comparison retains earlier-inserted keys on ties.
+                    heap[0] = { key, last, order };
+                    let i = 0;
+                    while (i * 2 + 1 < heap.length) {
+                        let child = i * 2 + 1;
+                        if (child + 1 < heap.length && later(heap[child + 1], heap[child])) {
+                            child++;
+                        }
+                        if (!later(heap[child], heap[i])) break;
+                        [heap[i], heap[child]] = [heap[child], heap[i]];
+                        i = child;
+                    }
+                }
+            }
+            for (const { key } of heap) {
+                this.requestTimestamps.delete(key);
             }
         }
     }
@@ -92,7 +123,7 @@ export class RateLimiter {
         // Get or create timestamp list for this key
         let timestamps = this.requestTimestamps.get(key) || [];
 
-        // Fast path: the newest timestamp is fresh → nothing stale, O(1).
+        // Fast path: the oldest timestamp is fresh → nothing stale, O(1).
         // Otherwise binary search the first fresh timestamp — O(log n) — and
         // count the window without filtering or copying it.
         const firstFresh = timestamps.length > 0 && timestamps[0] <= cutoff
@@ -116,6 +147,9 @@ export class RateLimiter {
         }
 
         // Add current timestamp and save
+        if (freshCount === 0) {
+            this.earliestFirst = Math.min(this.earliestFirst, now);
+        }
         timestamps.push(now);
         this.requestTimestamps.set(key, timestamps);
 
