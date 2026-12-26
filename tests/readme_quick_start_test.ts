@@ -47,6 +47,26 @@ Deno.test("README quick start documents authenticated, reachable commands", () =
   }
 });
 
+Deno.test("README does not recommend published builds that lack authentication (#228)", () => {
+  assert(
+    !README.includes("cloudfront.net"),
+    "README must not link to the 2022 binaries",
+  );
+  const dockerCommands = codeBlocks(README).filter((block) =>
+    block.includes("docker run")
+  );
+  for (const command of dockerCommands) {
+    assert(
+      !/\sjonbaldie\/queue(\s|$)/.test(command),
+      "README must not run the 2022 Docker Hub image",
+    );
+  }
+  assertStringIncludes(
+    dockerCommands[0] ?? "",
+    "docker build -t queue-server .",
+  );
+});
+
 Deno.test(
   "README persistence section documents writable Docker data path (#174)",
   () => {
