@@ -82,7 +82,7 @@ Deno.test({
     // the secret token, and the host port, and naming the container.
     const toArgs = (withVolume: boolean) =>
       documented
-        .replace(/jonbaldie\/queue(?=\s)/, IMAGE)
+        .replace(/queue-server(?=\s)/, IMAGE)
         .replace(/QUEUE_API_TOKEN=\S+/, `QUEUE_API_TOKEN=${TOKEN}`)
         .replace(/-p 1991:1991/, `-p ${port}:1991`)
         .replace(

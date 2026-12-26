@@ -14,36 +14,41 @@ It is ideal as a simple, fast work queue, for dispatching time-consuming tasks t
 
 ## How to install
 
-Download the latest executable for your OS, and then `mv` it to a directory within your `$PATH`.
+> **Warning:** Do not use the `jonbaldie/queue` image on Docker Hub or the
+> executables this README used to link to. They date from August 2022 and ignore
+> `QUEUE_API_TOKEN`, so anyone who can reach the port can use the server. If you
+> run one, replace it with a build from this repository. See
+> [#228](https://github.com/jonbaldie/queue/issues/228).
 
-* [Linux](https://d22pgfyez1vmkm.cloudfront.net/x86_64-unknown-linux-gnu/queue)
-* [Apple (Intel)](https://d22pgfyez1vmkm.cloudfront.net/x86_64-apple-darwin/queue)
-* [Apple (Silicon)](https://d22pgfyez1vmkm.cloudfront.net/aarch64-apple-darwin/queue)
+Build the server from source. The `QUEUE_API_TOKEN` environment variable is
+required, so replace the placeholder with a strong secret.
 
-The `QUEUE_API_TOKEN` environment variable is required. Replace the placeholder
-with a strong secret, then run the executable:
-
-```
-QUEUE_API_TOKEN=replace-with-a-secret-token queue
-```
-
-The server will listen on http://127.0.0.1:3000 by default.
-
-It might be easier to use the Docker image like so:
+With Docker:
 
 ```
+git clone https://github.com/jonbaldie/queue.git
+cd queue
+docker build -t queue-server .
 docker run -d \
   -e QUEUE_API_TOKEN=replace-with-a-secret-token \
   -e HOST=0.0.0.0 \
   -e PORT=1991 \
   -p 1991:1991 \
-  jonbaldie/queue
+  queue-server
 ```
 
 It will then be available at http://127.0.0.1:1991. Use the same token in
 the `Authorization` header when making requests.
 
-Note the use of environment variables to change the listening address - these also work for the executable.
+To run it without Docker, [build the executable](#building-from-source) and
+start it:
+
+```
+QUEUE_API_TOKEN=replace-with-a-secret-token ./queue
+```
+
+The executable listens on http://127.0.0.1:3000 by default. Set `HOST` and
+`PORT` to change the address.
 
 ## Building from source
 
@@ -153,7 +158,7 @@ Persistency is opt-in. That means that by default this server will not remember 
 To get persistency, simply add the `--persist` option when starting up the server, and it will write changes to a binary log file:
 
 ```
-docker run -d -e QUEUE_API_TOKEN=replace-with-a-secret-token -e PORT=1991 -e HOST=0.0.0.0 -e PERSIST=/data/ -p 1991:1991 jonbaldie/queue /usr/bin/queue --persist
+docker run -d -e QUEUE_API_TOKEN=replace-with-a-secret-token -e PORT=1991 -e HOST=0.0.0.0 -e PERSIST=/data/ -p 1991:1991 queue-server /usr/bin/queue --persist
 ```
 
 If the server sees that the `persist.dat` file exists on startup, it will replay the binary log and then rewrite the file as a snapshot of remaining items. The snapshot is written to a temporary file in the same directory and renamed over `persist.dat`, so a crash during the rewrite cannot destroy the log. Mount the `PERSIST` *directory* as a volume, not `persist.dat` itself — a bind-mounted file cannot be replaced by rename.
