@@ -57,8 +57,8 @@ Deno.test("README does not recommend published builds that lack authentication (
   );
   for (const command of dockerCommands) {
     assert(
-      !/\sjonbaldie\/queue(\s|$)/.test(command),
-      "README must not run the 2022 Docker Hub image",
+      /-p 1991:1991\s+(\\\s+)?queue-server\s/.test(command),
+      "README must run the locally built image, not the 2022 Docker Hub image",
     );
   }
   assertStringIncludes(
