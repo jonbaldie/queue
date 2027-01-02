@@ -88,7 +88,43 @@ function rejectUnsupportedNumber(source: string): void {
     }
 }
 
-function validateJsonSource(source: string): void {
+// JSON.parse has checked the syntax. Without an exponent, a number that
+// needs a precision check must have at least 16 digits. Its digits and
+// decimal point must therefore cover a whole aligned block of eight bytes.
+function canSkipTokenScan(bytes: Uint8Array): boolean {
+    const words = new Uint32Array(bytes.buffer, bytes.byteOffset, Math.floor(bytes.byteLength / 8) * 2);
+    let opens = 0;
+
+    // Count even openers inside strings: the total bounds nesting depth.
+    // A possible exponent or excessive depth needs the exact token scan.
+    function checkStructure(start: number, end: number): boolean {
+        for (let j = start; j < end; j++) {
+            const c = bytes[j];
+            if (c === 69 || c === 101) return false; // E or e
+            if (c === 91 || c === 123) opens++; // [ or {
+        }
+        return opens <= MAX_JSON_DEPTH;
+    }
+
+    for (let i = words.length - 2; i >= 0; i -= 2) {
+        const a = words[i];
+        const b = words[i + 1];
+        // If all bytes are below 64, adding 0x52 sets the high bit for
+        // '.' (0x2e) and above, with no carry between bytes. All eight
+        // high bits set means we cannot rule out a long number.
+        const special = (a | b) & 0xc0c0c0c0;
+        const high = (a + 0x52525252) & (b + 0x52525252);
+        const possibleNumber = (~high & 0x80808080) === 0;
+        if (special | Number(possibleNumber)) {
+            if (!special || !checkStructure(i * 4, i * 4 + 8)) return false;
+        }
+    }
+    return checkStructure(words.length * 4, bytes.byteLength);
+}
+
+function validateJsonSource(source: string, ownedBytes?: Uint8Array): void {
+    if (ownedBytes && canSkipTokenScan(ownedBytes)) return;
+
     let depth = 0;
     for (const match of source.matchAll(JSON_TOKEN)) {
         const token = match[0];
@@ -116,10 +152,10 @@ function decodePayloadBody(body: string | Uint8Array): string {
     }
 }
 
-function parseAndValidateJson(text: string): JsonValue {
+function parseAndValidateJson(text: string, ownedBytes?: Uint8Array): JsonValue {
     try {
         const json: unknown = JSON.parse(text);
-        validateJsonSource(text);
+        validateJsonSource(text, ownedBytes);
         // JSON.parse only creates JSON values; source validation also rules out non-finite numbers.
         return json as JsonValue;
     } catch (error) {
@@ -223,5 +259,7 @@ export async function readAndValidatePayload(
         body.set(chunk, offset);
         offset += chunk.byteLength;
     }
-    return parsePayloadBody(body);
+    // Only the private copy is guaranteed to stay identical to the decoded input.
+    const text = decodePayloadBody(body);
+    return extractPayloadValue(parseAndValidateJson(text, body));
 }

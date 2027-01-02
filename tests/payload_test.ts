@@ -123,6 +123,42 @@ Deno.test("payload: preserves decimal precision across exponent and significand 
     }
 });
 
+Deno.test("payload: reads the same bytes as the UTF-8 decoder for custom views", () => {
+    class View extends Uint8Array {
+        override get byteLength() {
+            return 0;
+        }
+    }
+    const bytes = new View(new TextEncoder().encode('{"payload":9007199254740993}'));
+    assertThrows(() => parsePayloadBody(bytes), UnsupportedNumberError);
+});
+
+Deno.test("readAndValidatePayload: checks number precision at every byte alignment", async () => {
+    for (let pad = 0; pad < 8; pad++) {
+        const prefix = `{"payload":["雪",1.25,${" ".repeat(pad)}`;
+        for (const number of ["9007199254740993", "1234567.8901234561", "1E309", "1e-324"]) {
+            const body = new Response(`${prefix}${number}]}`).body;
+            await assertRejects(() => readAndValidatePayload(body), UnsupportedNumberError);
+        }
+        const body = new Response(`${prefix}9007199254740992,0.125]}`).body;
+        assertEquals(await readAndValidatePayload(body), ["雪", 1.25, 9007199254740992, 0.125]);
+    }
+});
+
+Deno.test("readAndValidatePayload: checks nesting but ignores delimiters and numbers in strings", async () => {
+    const label = "[".repeat(MAX_JSON_DEPTH + 1) + "9007199254740993";
+    const valid = new Response(JSON.stringify({ payload: label })).body;
+    assertEquals(await readAndValidatePayload(valid), label);
+    const nested = "[".repeat(MAX_JSON_DEPTH) + "]".repeat(MAX_JSON_DEPTH);
+    const deep = new Response(`{"payload":${nested}}`).body;
+    await assertRejects(() => readAndValidatePayload(deep), JsonNestingTooDeepError);
+});
+
+Deno.test("readAndValidatePayload: checks a number even when a later key replaces it", async () => {
+    const body = new Response('{"payload":9007199254740993,"payload":0.125}').body;
+    await assertRejects(() => readAndValidatePayload(body), UnsupportedNumberError);
+});
+
 Deno.test("payload: rejects non-finite number literals", () => {
     assertThrows(
         () => parsePayloadBody('{"payload":1e400}'),
