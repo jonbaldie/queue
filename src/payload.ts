@@ -122,11 +122,8 @@ function canSkipTokenScan(bytes: Uint8Array): boolean {
     return checkStructure(words.length * 4, bytes.byteLength);
 }
 
-function validateJsonSource(source: string, body: string | Uint8Array): void {
-    if (
-        typeof body !== "string" && body.buffer instanceof ArrayBuffer &&
-        body.byteOffset % 4 === 0 && canSkipTokenScan(body)
-    ) return;
+function validateJsonSource(source: string, ownedBytes?: Uint8Array): void {
+    if (ownedBytes && canSkipTokenScan(ownedBytes)) return;
 
     let depth = 0;
     for (const match of source.matchAll(JSON_TOKEN)) {
@@ -155,11 +152,10 @@ function decodePayloadBody(body: string | Uint8Array): string {
     }
 }
 
-function parseAndValidateJson(body: string | Uint8Array): JsonValue {
-    const text = decodePayloadBody(body);
+function parseAndValidateJson(text: string, ownedBytes?: Uint8Array): JsonValue {
     try {
         const json: unknown = JSON.parse(text);
-        validateJsonSource(text, body);
+        validateJsonSource(text, ownedBytes);
         // JSON.parse only creates JSON values; source validation also rules out non-finite numbers.
         return json as JsonValue;
     } catch (error) {
@@ -197,7 +193,8 @@ function extractPayloadValue(json: JsonValue): Payload {
 }
 
 export function parsePayloadBody(body: string | Uint8Array): Payload {
-    const json = parseAndValidateJson(body);
+    const text = decodePayloadBody(body);
+    const json = parseAndValidateJson(text);
     return extractPayloadValue(json);
 }
 
@@ -262,5 +259,7 @@ export async function readAndValidatePayload(
         body.set(chunk, offset);
         offset += chunk.byteLength;
     }
-    return parsePayloadBody(body);
+    // Only the private copy is guaranteed to stay identical to the decoded input.
+    const text = decodePayloadBody(body);
+    return extractPayloadValue(parseAndValidateJson(text, body));
 }
