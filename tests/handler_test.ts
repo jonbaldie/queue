@@ -1,5 +1,5 @@
 import { extractClientIdentifier } from "../src/middleware.ts";
-import { assertEquals, assertNotEquals, assertThrows, assertRejects } from "jsr:@std/assert@1.0";
+import { assertEquals, assertLess, assertNotEquals, assertThrows, assertRejects } from "jsr:@std/assert@1.0";
 import QueueManager, { QueueNameTooLongError } from "../src/manager.ts";
 import { createHandler as createHandlerWithLogging } from "../src/handler.ts";
 import * as Persistency from "../src/persist.ts";
@@ -1259,6 +1259,25 @@ Deno.test("API: rejects rounded decimal payloads instead of changing their preci
         headers: authHeaders,
     }));
     assertEquals(dequeueResponse.status, 204);
+});
+
+Deno.test("API: rejects a rounded decimal with a long internal zero run in under a second", async () => {
+    const handler = makeHandler();
+    const request = new Request("http://localhost/enqueue/q", {
+        method: "POST",
+        headers: auth,
+        body: `{"payload":0.1${"0".repeat(50_000)}1}`,
+    });
+
+    const start = performance.now();
+    const response = await handler(request);
+    const elapsed = performance.now() - start;
+    assertEquals(response.status, 400);
+    assertEquals(await response.text(), "Payload contains an unsupported number");
+    assertLess(elapsed, 1000);
+
+    const next = await handler(new Request("http://localhost/dequeue/q", { headers: auth }));
+    assertEquals(next.status, 204);
 });
 
 Deno.test("API: rejects invalid UTF-8 in JSON string payloads without enqueueing", async () => {
