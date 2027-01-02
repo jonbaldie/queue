@@ -123,6 +123,37 @@ Deno.test("payload: preserves decimal precision across exponent and significand 
     }
 });
 
+Deno.test("payload: checks UTF-8 number precision at every byte alignment", () => {
+    const encoder = new TextEncoder();
+    for (let pad = 0; pad < 8; pad++) {
+        const prefix = `{"payload":["雪",1.25,${" ".repeat(pad)}`;
+        for (const number of ["9007199254740993", "1234567.8901234561", "1E309", "1e-324"]) {
+            assertThrows(
+                () => parsePayloadBody(encoder.encode(`${prefix}${number}]}`)),
+                UnsupportedNumberError,
+            );
+        }
+        const valid = encoder.encode(`${prefix}9007199254740992,0.125]}`);
+        assertEquals(parsePayloadBody(valid), ["雪", 1.25, 9007199254740992, 0.125]);
+    }
+});
+
+Deno.test("payload: checks UTF-8 nesting but ignores delimiters and numbers in strings", () => {
+    const encoder = new TextEncoder();
+    const label = "[{1e400".repeat(MAX_JSON_DEPTH);
+    assertEquals(parsePayloadBody(encoder.encode(JSON.stringify({ payload: label }))), label);
+    const nested = "[".repeat(MAX_JSON_DEPTH) + "]".repeat(MAX_JSON_DEPTH);
+    assertThrows(
+        () => parsePayloadBody(encoder.encode(`{"payload":${nested}}`)),
+        JsonNestingTooDeepError,
+    );
+});
+
+Deno.test("payload: checks all UTF-8 number literals even when a later key replaces the value", () => {
+    const bytes = new TextEncoder().encode('{"payload":9007199254740993,"payload":0.125}');
+    assertThrows(() => parsePayloadBody(bytes), UnsupportedNumberError);
+});
+
 Deno.test("payload: rejects non-finite number literals", () => {
     assertThrows(
         () => parsePayloadBody('{"payload":1e400}'),
