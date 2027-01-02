@@ -47,16 +47,18 @@ function canonicalJsonNumber(source: string): string {
     }
 
     const sign = match[1] === "-" ? "-" : "";
-    let digits = `${match[2]}${match[3] ?? ""}`.replace(/^0+/, "");
+    const digits = `${match[2]}${match[3] ?? ""}`.replace(/^0+/, "");
     if (digits === "") {
         return "0";
     }
 
     let exponent = Number(match[4] ?? "0") - (match[3]?.length ?? 0);
-    const digitsWithoutTrailingZeros = digits.replace(/0+$/, "");
-    exponent += digits.length - digitsWithoutTrailingZeros.length;
-    digits = digitsWithoutTrailingZeros;
-    return `${sign}${digits}e${exponent}`;
+    let end = digits.length;
+    while (digits[end - 1] === "0") {
+        end--;
+    }
+    exponent += digits.length - end;
+    return `${sign}${digits.slice(0, end)}e${exponent}`;
 }
 
 function isUnsupportedNumber(value: number, source: string): boolean {
@@ -65,17 +67,20 @@ function isUnsupportedNumber(value: number, source: string): boolean {
     }
 
     const serializedValue = JSON.stringify(value)!;
-    return canonicalJsonNumber(source) !== canonicalJsonNumber(serializedValue);
+    return source !== serializedValue &&
+        canonicalJsonNumber(source) !== canonicalJsonNumber(serializedValue);
 }
 
 // Matches strings, containers, and number literals in valid JSON. Scanning
 // the source avoids invoking a JSON.parse reviver once per JSON value.
 const JSON_TOKEN = /"[^"\\]*(?:\\.[^"\\]*)*"|[[{]|[\]}]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-const EXACT_INTEGER = /^-?\d{1,15}$/;
+
+// JSON.parse already checked the syntax. Binary64 round-trips 15 significant
+// decimal digits. A two-digit exponent keeps these short numbers in normal range.
+const SHORT_DECIMAL = /^-?[\d.]{1,15}(?:[eE][+-]?\d{1,2})?$/;
 
 function rejectUnsupportedNumber(source: string): void {
-    // Every integer with at most 15 digits is below Number.MAX_SAFE_INTEGER.
-    if (EXACT_INTEGER.test(source)) {
+    if (SHORT_DECIMAL.test(source)) {
         return;
     }
     if (isUnsupportedNumber(Number(source), source)) {

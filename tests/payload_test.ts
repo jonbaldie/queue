@@ -113,6 +113,16 @@ Deno.test("payload: accepts valid and safe numbers", () => {
     assertEquals(parsePayloadBody('{"payload":1e3}'), 1000);
 });
 
+Deno.test("payload: preserves decimal precision across exponent and significand widths", () => {
+    assertEquals(
+        parsePayloadBody('{"payload":[-1.25e-99,999999999999999E+99,1.500e+002,5e-324]}'),
+        [-1.25e-99, 9.99999999999999e113, 150, 5e-324],
+    );
+    for (const number of ["-9007199254740993e+0", "1.0000000000000001e-99", "1E+309", "1e-324"]) {
+        assertThrows(() => parsePayloadBody(`{"payload":[${number}]}`), UnsupportedNumberError);
+    }
+});
+
 Deno.test("payload: rejects non-finite number literals", () => {
     assertThrows(
         () => parsePayloadBody('{"payload":1e400}'),
