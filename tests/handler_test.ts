@@ -1280,6 +1280,20 @@ Deno.test("API: rejects a rounded decimal with a long internal zero run in under
     assertEquals(next.status, 204);
 });
 
+Deno.test("API: round-trips a decimal with a long run of trailing zeros", async () => {
+    const handler = makeHandler();
+    const response = await handler(new Request("http://localhost/enqueue/q", {
+        method: "POST",
+        headers: auth,
+        body: `{"payload":1.5${"0".repeat(50_000)}}`,
+    }));
+    assertEquals(response.status, 200);
+
+    const next = await handler(new Request("http://localhost/dequeue/q", { headers: auth }));
+    assertEquals(next.status, 200);
+    assertEquals(await next.json(), 1.5);
+});
+
 Deno.test("API: rejects invalid UTF-8 in JSON string payloads without enqueueing", async () => {
     const mgr = new QueueManager<Payload>(new Persistency.MemoryStore<Payload>);
     const handler = createHandler(mgr, API_TOKEN);

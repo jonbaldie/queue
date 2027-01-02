@@ -47,16 +47,18 @@ function canonicalJsonNumber(source: string): string {
     }
 
     const sign = match[1] === "-" ? "-" : "";
-    let digits = `${match[2]}${match[3] ?? ""}`.replace(/^0+/, "");
+    const digits = `${match[2]}${match[3] ?? ""}`.replace(/^0+/, "");
     if (digits === "") {
         return "0";
     }
 
     let exponent = Number(match[4] ?? "0") - (match[3]?.length ?? 0);
-    const digitsWithoutTrailingZeros = digits.replace(/0+$/, "");
-    exponent += digits.length - digitsWithoutTrailingZeros.length;
-    digits = digitsWithoutTrailingZeros;
-    return `${sign}${digits}e${exponent}`;
+    let end = digits.length;
+    while (digits[end - 1] === "0") {
+        end--;
+    }
+    exponent += digits.length - end;
+    return `${sign}${digits.slice(0, end)}e${exponent}`;
 }
 
 function isUnsupportedNumber(value: number, source: string): boolean {
