@@ -67,17 +67,20 @@ function isUnsupportedNumber(value: number, source: string): boolean {
     }
 
     const serializedValue = JSON.stringify(value)!;
-    return canonicalJsonNumber(source) !== canonicalJsonNumber(serializedValue);
+    return source !== serializedValue &&
+        canonicalJsonNumber(source) !== canonicalJsonNumber(serializedValue);
 }
 
 // Matches strings, containers, and number literals in valid JSON. Scanning
 // the source avoids invoking a JSON.parse reviver once per JSON value.
 const JSON_TOKEN = /"[^"\\]*(?:\\.[^"\\]*)*"|[[{]|[\]}]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
-const EXACT_INTEGER = /^-?\d{1,15}$/;
+
+// JSON.parse already checked the syntax. Binary64 round-trips 15 significant
+// decimal digits. A two-digit exponent keeps these short numbers in normal range.
+const SHORT_DECIMAL = /^-?[\d.]{1,15}(?:[eE][+-]?\d{1,2})?$/;
 
 function rejectUnsupportedNumber(source: string): void {
-    // Every integer with at most 15 digits is below Number.MAX_SAFE_INTEGER.
-    if (EXACT_INTEGER.test(source)) {
+    if (SHORT_DECIMAL.test(source)) {
         return;
     }
     if (isUnsupportedNumber(Number(source), source)) {
